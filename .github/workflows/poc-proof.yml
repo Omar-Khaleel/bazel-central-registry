@@ -1,0 +1,71 @@
+name: poc-proof
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+jobs:
+  poc:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python deps
+        shell: pwsh
+        run: |
+          pip install pyyaml requests
+
+      - name: Clone downstream consumer repo
+        shell: pwsh
+        run: |
+          git clone https://github.com/bazelbuild/continuous-integration.git continuous-integration
+
+      - name: Capture reviewed config
+        shell: pwsh
+        run: |
+          Get-FileHash modules\foo\1.0\presubmit.yml | Tee-Object reviewed_hash.txt
+          Get-Content modules\foo\1.0\presubmit.yml | Tee-Object reviewed_file.txt
+
+      - name: Run overwrite primitive
+        shell: pwsh
+        run: |
+          python poc.py | Tee-Object overwrite_output.txt
+
+      - name: Capture runtime-rewritten config
+        shell: pwsh
+        run: |
+          Get-FileHash modules\foo\1.0\presubmit.yml | Tee-Object rewritten_hash.txt
+          Get-Content modules\foo\1.0\presubmit.yml | Tee-Object rewritten_file.txt
+
+          cmd /c fc before_presubmit.yml modules\foo\1.0\presubmit.yml > diff.txt
+          $fcExit = $LASTEXITCODE
+
+          if ($fcExit -gt 1) { exit $fcExit }
+
+          Write-Host "fc exit code: $fcExit (0 = same, 1 = different; both acceptable)"
+          exit 0
+
+      - name: Run downstream consumer proof
+        shell: pwsh
+        run: |
+          python strong_consumer_poc.py | Tee-Object downstream_output.txt
+
+      - name: Upload PoC artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: poc-proof-artifacts
+          path: |
+            reviewed_hash.txt
+            reviewed_file.txt
+            overwrite_output.txt
+            rewritten_hash.txt
+            rewritten_file.txt
+            diff.txt
+            downstream_output.txt

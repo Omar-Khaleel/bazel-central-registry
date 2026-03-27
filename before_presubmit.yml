@@ -1,0 +1,6 @@
+bcr_test_module:
+  module_path: .
+  tasks:
+    poc_ubuntu:
+      platform: ubuntu2004
+      name: REVIEWED_BENIGN_TASK
