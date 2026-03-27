@@ -1,0 +1,8 @@
+bcr_test_module:
+  module_path: .
+  tasks:
+    poc_ubuntu:
+      platform: ubuntu2004
+      name: RUNTIME_REWRITTEN_TASK
+      shell_commands:
+        - "RUNTIME_ONLY_MARKER"
