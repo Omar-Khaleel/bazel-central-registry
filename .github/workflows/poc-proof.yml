@@ -43,9 +43,14 @@ jobs:
         run: |
           Get-FileHash modules\foo\1.0\presubmit.yml | Tee-Object rewritten_hash.txt
           Get-Content modules\foo\1.0\presubmit.yml | Tee-Object rewritten_file.txt
+
           cmd /c fc before_presubmit.yml modules\foo\1.0\presubmit.yml > diff.txt
-          if ($LASTEXITCODE -gt 1) { exit $LASTEXITCODE }
-          Write-Host "fc exit code: $LASTEXITCODE (0 = same, 1 = different; both acceptable)"
+          $fcExit = $LASTEXITCODE
+
+          if ($fcExit -gt 1) { exit $fcExit }
+
+          Write-Host "fc exit code: $fcExit (0 = same, 1 = different; both acceptable)"
+          exit 0
 
       - name: Run downstream consumer proof
         shell: pwsh
