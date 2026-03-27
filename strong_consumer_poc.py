@@ -3,10 +3,9 @@ import sys
 import importlib.util
 import os
 
-bcr_root = Path(r"C:\Users\x66\Desktop\test\bazelbuuild\bazel-central-registry").resolve()
-ci_root = Path(r"C:\Users\x66\Desktop\test\bazelbuuild\continuous-integration").resolve()
+bcr_root = Path.cwd().resolve()
+ci_root = bcr_root / "continuous-integration"
 
-# ???: bazelci.py ????? ???? buildkite
 sys.path.insert(0, str(ci_root / "buildkite"))
 
 bcr_presubmit_path = ci_root / "buildkite" / "bazel-central-registry" / "bcr_presubmit.py"
